@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>記憶定着ドリル</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --shadow: 0 6px 18px rgba(0,0,0,.06);
+      --radius: 14px;
+    }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* 固定ヘッダー */
+    .header{
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(246,247,251,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .headerInner{
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width: 0;
+    }
+    .brandMain{
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brandSub{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn{
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      cursor:pointer;
+      box-shadow: var(--shadow);
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btnPrimary{
+      border: none;
+      background: #111827;
+      color: white;
+    }
+    .btnGood{
+      border: none;
+      background: #16a34a;
+      color: white;
+    }
+    .btnBad{
+      border: none;
+      background: #ef4444;
+      color: white;
+    }
+    .btnSmall{
+      padding: 10px 12px;
+      font-size: 14px;
+      box-shadow:none;
+    }
+
+    .wrap{
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 76px 16px 32px;
+    }
+
+    .statusCard{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .stat{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      min-width: 110px;
+    }
+    .statLabel{
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .statValue{
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      line-height: 1.1;
+    }
+    .statNote{
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      min-height: 14px; /* 文言がない時でも高さが崩れない */
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+    .card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .era{
+      display:inline-block;
+      font-size: 12px;
+      color: #111827;
+      background: #eef2ff;
+      border: 1px solid #e0e7ff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .question{
+      font-size: 20px;
+      line-height: 1.35;
+      margin: 8px 0 14px;
+      font-weight: 800;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .actions .btn{
+      flex: 1 1 160px;
+      padding: 14px 14px;
+      font-size: 16px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .answerCard{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+    }
+    .answerLabel{
+      font-size: 12px;
+      color: var(--muted);
+      margin:0 0 6px;
+    }
+    .answer{
+      font-size: 22px;
+      font-weight: 900;
+      margin:0 0 12px;
+    }
+    .footerRow{
+      margin-top: 14px;
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+    }
+
+    @media (max-width: 520px){
+      .wrap{ padding-top: 76px; }
+      .question{ font-size: 19px; }
+      .answer{ font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 固定ヘッダー：常に表示 -->
+  <header class="header">
+    <div class="headerInner">
+      <div class="brand">
+        <div class="brandMain">記憶定着ドリル</div>
+        <div class="brandSub">高校受験 歴史：重要点100問</div>
+      </div>
+      <button class="btn btnSmall" id="endBtn">終わる</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="statusCard" aria-label="ステータス">
+      <div class="stat">
+        <div class="statLabel">連続正解</div>
+        <div class="statValue"><span id="streak">0</span></div>
+      </div>
+
+      <div class="stat">
+        <div class="statLabel">今日の正答率</div>
+        <div class="statValue"><span id="todayRate">0</span>%</div>
+      </div>
+
+      <div class="stat">
+        <div class="statLabel">回答数</div>
+        <div class="statValue"><span id="answerCount">0</span></div>
+        <div class="statNote" id="countPraise"></div>
+      </div>
+    </div>
+
+    <div class="hint"><span id="csvStatus">問題データ読み込み中…</span></div>
+
+    <div class="card">
+      <div class="era">［<span id="era">-</span>］</div>
+      <div class="question" id="question">（準備中）</div>
+
+      <div class="actions">
+        <button class="btn btnPrimary" id="showAnswerBtn" disabled>答えを見る</button>
+      </div>
+
+      <div class="answerCard" id="answerArea" style="display:none;">
+        <p class="answerLabel">答え</p>
+        <p class="answer" id="answer">-</p>
+
+        <div class="actions">
+          <button class="btn btnGood" id="correctBtn">正解</button>
+          <button class="btn btnBad" id="wrongBtn">不正解</button>
+        </div>
+      </div>
+
+      <div class="footerRow">
+        <button class="btn btnSmall" id="resetUiBtn" title="表示だけリセット">表示を戻す</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =====================
+   保存（成績）
+===================== */
+const todayKey = "todayDate";
+const todayAnswersKey = "todayAnswers";
+const todayCorrectKey = "todayCorrect";
+const totalAnswersKey = "totalAnswers"; // 使わなくてもOKだが、将来のために残す
+const maxStreakKey = "maxStreakToday";
+
+function ymd(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function getNum(k){ return Number(localStorage.getItem(k)||"0"); }
+function setNum(k,v){ localStorage.setItem(k,String(v)); }
+
+function initDaily(){
+  const today = ymd(new Date());
+  if(localStorage.getItem(todayKey)!==today){
+    localStorage.setItem(todayKey,today);
+    localStorage.setItem(todayAnswersKey,"0");
+    localStorage.setItem(todayCorrectKey,"0");
+    localStorage.setItem(maxStreakKey,"0");
+  }
+  if(!localStorage.getItem(totalAnswersKey)){
+    localStorage.setItem(totalAnswersKey,"0");
+  }
+}
+
+/* =====================
+   ステータス表示
+===================== */
+let streak = 0;
+
+function getPraiseText(count){
+  if (count >= 100) return "今日は仕上がってる";
+  if (count >= 60) return "かなりやってる";
+  if (count >= 30) return "集中できてる";
+  if (count >= 10) return "いいペース";
+  if (count >= 1)  return "いいスタート";
+  return "";
+}
+
+function updateStatus(){
+  const todayAnswers = getNum(todayAnswersKey);
+  const todayCorrect = getNum(todayCorrectKey);
+
+  const rate = todayAnswers === 0 ? 0 : Math.floor((todayCorrect / todayAnswers) * 100);
+
+  document.getElementById("streak").textContent = String(streak);
+  document.getElementById("todayRate").textContent = String(rate);
+
+  // 「回答数」＝今日の回答数
+  document.getElementById("answerCount").textContent = String(todayAnswers);
+
+  // ちょい褒め
+  document.getElementById("countPraise").textContent = getPraiseText(todayAnswers);
+}
+
+/* =====================
+   CSVパース
+===================== */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "");
+  const rows = [];
+  let row=[], cell="", inQ=false;
+
+  for(let i=0;i<text.length;i++){
+    const ch=text[i], nx=text[i+1];
+    if(ch === '"'){
+      if(inQ && nx === '"'){ cell+='"'; i++; }
+      else inQ=!inQ;
+    } else if(ch===',' && !inQ){
+      row.push(cell); cell="";
+    } else if((ch==='\n'||ch==='\r') && !inQ){
+      if(ch==='\r' && nx==='\n') i++;
+      row.push(cell); cell="";
+      if(row.some(v=>v.trim()!=="")) rows.push(row);
+      row=[];
+    } else cell+=ch;
+  }
+  if(cell||row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function csvToQuestions(text){
+  const rows = parseCSV(text);
+  if(rows.length < 2) return [];
+
+  const header = rows[0].map(x => (x||"").trim());
+  const iId = header.findIndex(h => h==="id" || h==="ID");
+  const iEra = header.findIndex(h => h==="時代");
+  const iQ = header.findIndex(h => h==="問題文");
+  const iA = header.findIndex(h => h==="答え");
+
+  if(iId<0 || iEra<0 || iQ<0 || iA<0){
+    throw new Error("CSVの見出しが違います（id,時代,問題文,答え）");
+  }
+
+  const qs=[];
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i];
+    const id=(r[iId]||"").trim();
+    const era=(r[iEra]||"").trim();
+    const q=(r[iQ]||"").trim();
+    const a=(r[iA]||"").trim();
+    if(!id || !q || !a) continue;
+    qs.push({id, era, q, a});
+  }
+  return qs;
+}
+
+/* =====================
+   出題・復習ロジック
+===================== */
+let questions=[];
+let current=null;
+let lastId=null;
+
+let reviewQueue=[];
+const REVIEW_AFTER=3;
+const REVIEW_MAX=2;
+let currentReview=null;
+
+function tickReview(){
+  reviewQueue.forEach(x => x.after--);
+}
+
+function enqueueWrong(id){
+  const ex = reviewQueue.find(x => x.id === id);
+  if(ex){ ex.after = Math.min(ex.after, REVIEW_AFTER); return; }
+  reviewQueue.push({id, after:REVIEW_AFTER, count:0});
+}
+
+function pickNext(){
+  const idx = reviewQueue.findIndex(x => x.after <= 0);
+  if(idx >= 0){
+    const due = reviewQueue[idx];
+    reviewQueue.splice(idx,1);
+    currentReview = due;
+
+    const q = questions.find(q => q.id === due.id);
+    if(q && q.id === lastId && questions.length > 1){
+      reviewQueue.unshift({...due, after:0});
+    } else {
+      return q || null;
+    }
+  }
+
+  currentReview = null;
+  if(questions.length === 0) return null;
+  if(questions.length === 1) return questions[0];
+
+  let q=null;
+  for(let tries=0; tries<20; tries++){
+    const r = questions[Math.floor(Math.random()*questions.length)];
+    if(r.id !== lastId){ q=r; break; }
+  }
+  return q || questions[0];
+}
+
+function showQuestion(q){
+  if(!q) return;
+  current=q;
+  lastId=q.id;
+
+  document.getElementById("era").textContent = q.era || "-";
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("answer").textContent = q.a;
+
+  document.getElementById("answerArea").style.display="none";
+  const showBtn = document.getElementById("showAnswerBtn");
+  showBtn.style.display="inline-block";
+  showBtn.disabled=false;
+}
+
+/* =====================
+   UIイベント
+===================== */
+document.getElementById("showAnswerBtn").onclick=()=>{
+  document.getElementById("answerArea").style.display="block";
+  document.getElementById("showAnswerBtn").style.display="none";
+};
+
+document.getElementById("resetUiBtn").onclick=()=>{
+  document.getElementById("answerArea").style.display="none";
+  const showBtn = document.getElementById("showAnswerBtn");
+  showBtn.style.display="inline-block";
+};
+
+function answer(correct){
+  // 回答数は「今日」のキーに積む
+  setNum(todayAnswersKey, getNum(todayAnswersKey)+1);
+
+  // 将来のために累計も残しておく（表示はしてない）
+  setNum(totalAnswersKey, getNum(totalAnswersKey)+1);
+
+  if(correct){
+    setNum(todayCorrectKey, getNum(todayCorrectKey)+1);
+    streak++;
+    setNum(maxStreakKey, Math.max(getNum(maxStreakKey), streak));
+  } else {
+    streak = 0;
+    if(current) enqueueWrong(current.id);
+
+    if(currentReview){
+      const newCount = (currentReview.count || 0) + 1;
+      if(newCount < REVIEW_MAX && current){
+        reviewQueue.push({id: current.id, after: REVIEW_AFTER, count: newCount});
+      }
+    }
+  }
+
+  updateStatus();
+  tickReview();
+  showQuestion(pickNext());
+}
+
+document.getElementById("correctBtn").onclick=()=>answer(true);
+document.getElementById("wrongBtn").onclick=()=>answer(false);
+
+document.getElementById("endBtn").onclick=()=>{
+  const a = getNum(todayAnswersKey);
+  const c = getNum(todayCorrectKey);
+  const maxS = getNum(maxStreakKey);
+  const rate = a===0 ? 0 : Math.floor(c/a*100);
+  alert(`終了\n今日の回答数: ${a}\n今日の正答率: ${rate}%\n今日の最大連続正解: ${maxS}`);
+  location.href="index.html";
+};
+
+/* =====================
+   起動時：CSV自動読み込み
+===================== */
+async function loadQuestions(){
+  const status = document.getElementById("csvStatus");
+  try{
+    const res = await fetch("./questions.csv", {cache:"no-store"});
+    if(!res.ok) throw new Error("questions.csv が見つかりません");
+    const text = await res.text();
+    questions = csvToQuestions(text);
+    if(questions.length === 0) throw new Error("問題が0件です");
+    status.textContent = `問題データ読み込みOK（${questions.length}問）`;
+    document.getElementById("showAnswerBtn").disabled = false;
+    showQuestion(pickNext());
+  } catch(e){
+    status.textContent = "問題データの読み込みに失敗しました";
+    console.error(e);
+    alert("questions.csv を読み込めませんでした。Live Serverで開けているか確認してください。");
+  }
+}
+
+initDaily();
+updateStatus();
+loadQuestions();
+</script>
+</body>
+</html>
